@@ -1,58 +1,66 @@
-# uaRO launcher for Apple silicon Macs
+<p align="center">
+  <img src="assets/poring.svg" alt="A pink winged Poring with a gold halo" width="116" height="116">
+</p>
+<h1 align="center">Ragnarok Online for Mac</h1>
+<p align="center"><strong>Unofficial community launcher</strong> · Apple silicon · macOS 26 or newer</p>
+<p align="center">
+  <a href="MANUAL.md">Set it up yourself</a> &nbsp;·&nbsp;
+  <a href="REVIEW.md">Inspect the code and downloads</a> &nbsp;·&nbsp;
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-An experimental way to start uaRO when the patcher finishes in CrossOver but no game window opens. It reuses your installed game files and runs a separate copy with Sikarugir Wine.
+If the patcher finishes but the game window never appears, you can try opening a copy of your existing Windows client with a different version of Wine. Pick the game’s `.exe` once. Each selection gets its own game folder, settings and logs. You can keep updating the original through your server’s patcher.
 
-**What worked:** One player reported that uaRO opened after the December 13, 2026 update. Earlier testing on an M1 Mac showed severe lag. A successful launch does not establish smooth gameplay or compatibility with later updates.
+> **Experimental.** One player reported that the earlier, single-client version opened the game after the December 13, 2026 update. That Mac also experienced lag. The new picker has passed file-selection tests with sample files. We still need a full play test on macOS with this version. Some servers require their own launcher or prohibit Wine. Follow your server’s rules.
 
-## What changes compared with the existing patch?
+## Choose a way to start
 
-The [CrossOver tools by rhya-games](https://github.com/rhya-games/ro-crossover-tools/tree/d3a52fe697036dc461d92e6619579a993bcfd402) address error `3::110::12` after a map loads. Their README also describes a separate problem where uaRO fails to start. This launcher tries to get past that **startup problem**.
-
-Both use the same Wine input fix. When a game asks for a list of input devices, Wine should copy only the devices it found. The old code could copy extra entries up to the size of the buffer. The [one-line change](wine-wow64win-rawinput.patch) corrects that count.
-
-| | Existing CrossOver patch | This launcher |
-| --- | --- | --- |
-| Where the fix goes | CrossOver's Wine runtime | A separate Sikarugir Wine 10.0 revision 8 runtime |
-| Where the game runs | Your CrossOver bottle | A separate Windows environment with a copy of uaRO |
-| Graphics | Your CrossOver configuration | DXVK 3 with KosmicKrisp by default, with an alternate D9VK option |
-| Updates | Use the game patcher in CrossOver | Patch in CrossOver, then start this launcher to copy updates |
-
-We changed several things together. We haven't isolated which change allowed the client to start. If your game already runs well in CrossOver, there's no demonstrated benefit to switching.
-
-## Read it before running anything
-
-You can inspect everything here on GitHub. [Start UaRO.command](Start%20UaRO.command) is a short shortcut that starts [compat-launch.sh](compat-launch.sh) with the default graphics option. **The second file does the work.** See the [walkthrough, download sources and hashes](REVIEW.md).
-
-The repository contains scripts, documentation and a Wine source patch. No game files, prebuilt DLLs or paid launcher are included. The script downloads third-party software and runs it on your Mac. Review the sources before deciding whether to use it.
-
-## Try it
-
-You need an Apple silicon Mac running macOS 26 or newer, an existing uaRO install in [one of these CrossOver locations](REVIEW.md#where-the-game-comes-from), and space for a second copy of the game. The two downloads total about 188 MB on first run. Allow several GB for the extracted files and game copy.
-
-1. Finish updating uaRO with the original CrossOver patcher. Close the patcher and game.
-2. Choose **Code → Download ZIP** on GitHub. Extract the folder and keep the files together.
-3. Double-click **Start UaRO.command**. Leave the Terminal window open during play. The first run downloads and verifies the components, builds the separate environment, then starts the game.
-4. If the game opens its setup window, try **DirectX 9** in windowed mode. If it performs worse, restore your previous settings.
-
-If you prefer to run the reviewed script directly, open Terminal in the extracted folder and use `/bin/bash ./compat-launch.sh dxvk3`. Both methods run the same code and use the same downloads. If macOS blocks execution or a checksum fails, stop and investigate before continuing.
-
-### Other shortcuts
-
-| Shortcut | Purpose |
+| I want to… | Start here |
 | --- | --- |
-| [Open UaRO Settings](Open%20UaRO%20Settings.command) | Change settings for the separate copy. Later changes to the original bottle's saved settings won't carry over. |
-| [Start UaRO with FPS](Start%20UaRO%20with%20FPS.command) | Request the DXVK performance overlay. Visibility depends on the active graphics path. |
-| [Try D9VK instead](Try%20D9VK%20instead.command) | Try the alternate graphics option after closing the game. |
-| [Stop UaRO test](Stop%20UaRO%20test.command) | Stop the launcher’s Wine environment if the game hangs. This ends all processes in that environment, so unsaved changes can be lost. |
+| Understand it before downloading anything | [Read the code walkthrough](REVIEW.md). It covers the network requests, Wine change, files copied and local logs. |
+| Do it myself without running the repository’s scripts | [Follow the manual setup](MANUAL.md). You can inspect and verify the components one step at a time. |
+| Pick a game in Finder | Follow the five steps below. You can check your selection before anything downloads. |
 
-### After the next game update
+## Set up with Finder
 
-Close the game, run **UaRO Patcher** in CrossOver, let it finish and quit the patcher. Start the launcher again. It copies changed files, skips the separate copy's `savedata` folder and logs, and keeps files that were removed from the original. It does not patch `uaRO.exe`, `setup.exe` or `gepard.dll`.
+You need a **dedicated game folder** with the Windows client and its data files. First launch downloads about **188 MB** of third-party software. Allow several GB of space per game copy. Wine runs Windows programs with your user permissions. A separate Wine environment keeps settings apart but does not sandbox untrusted programs.
 
-### Troubleshooting and removal
+1. **Update the original.** Run your usual patcher, wait for it to finish, then quit the patcher and game. If you use CrossOver, select the bottle and choose **Open C: Drive** to find the game folder. In Finder, press **⌘⌥C** to copy the selected folder’s path.
+2. **Get the launcher.** Use **Code → Download ZIP** on this page. Extract the ZIP and keep the scripts together. [Check the files](REVIEW.md#verify-the-launcher-files) before opening them.
+3. **Choose the game.** Open [Choose Ragnarok Client.command](Choose%20Ragnarok%20Client.command). Navigate to the game folder or press **⇧⌘G** and paste its path. Select the Windows game executable your server supports launching directly. Avoid installers, setup tools and patchers. Check the folder shown and choose **Remember client**.
+4. **Preview the copy.** Open [Check Ragnarok Client.command](Check%20Ragnarok%20Client.command). Verify the selected file, the **entire folder** it will copy, and where that copy will go. Choosing and checking do not download software or run the game.
+5. **Launch.** Open [Start Ragnarok.command](Start%20Ragnarok.command) and leave Terminal open. The first run verifies the archives, prepares Wine and copies the game. Later runs reuse the downloads and copy updates. If you skipped step 3, the first launch only saves your selection. Open Start again to play.
 
-If you report an issue, include your Mac chip, macOS version, uaRO patch date and the last step that worked. Specify whether the window opened, login succeeded or a map loaded. **Remove personal information from log excerpts** before posting. The launcher writes local logs and can overwrite `~/Desktop/UaRO-free-test.log`. It doesn't upload them.
+**Changing servers?** Close the game and repeat steps 3–5. Selecting the same executable at the same path restores its profile. Moving or renaming it creates a fresh profile. If two accounts use the same executable, they share its settings.
 
-To remove the launcher, quit it, back up any settings you want to keep, then move its extracted folder and `~/Library/Application Support/UaRO-Free-Compat` to the Trash. This also removes the separate game copy and its settings. The earlier test launcher uses the same folder. Leave your original CrossOver bottle in place.
+**Updating the game?** Patch the original installation while the game is closed. Start again to sync changes. The launcher skips the copy’s `savedata` folder and `*.log` files on later runs. Files removed from the original stay in the copy. Keep backups of custom files, especially settings outside `savedata`.
 
-This is an unofficial community experiment. See [credits and source notices](REVIEW.md#credits-and-source-notices).
+## How this differs from the CrossOver patch
+
+The [existing CrossOver tools](https://github.com/rhya-games/ro-crossover-tools/tree/d3a52fe697036dc461d92e6619579a993bcfd402) target error `3::110::12` after loading a map. They also document a separate startup problem. Both projects use the [same Wine input correction](wine-wow64win-rawinput.patch). It makes Wine copy only the input devices it actually found.
+
+This project tries a different **startup environment**. It applies the correction to a separate copy of Sikarugir Wine 10.0 revision 8 and uses DXVK with KosmicKrisp by default. It leaves CrossOver’s runtime in place. The scripts do not patch your game executable, setup tool or anti-cheat files.
+
+We haven't isolated which change helped startup. If your game already runs well in CrossOver, there's no demonstrated benefit to switching.
+
+## Troubleshooting
+
+| What you see | What to try |
+| --- | --- |
+| The client is missing or the wrong folder is selected | Run **Choose** again. Select the original game file in a folder containing only that installation. |
+| The server requires a patcher or its own launcher | Use your server’s supported launch method. This project cannot supply server-specific sign-in arguments. |
+| Blank window or very low FPS | Close the game. Open [Game Settings](Open%20Game%20Settings.command) and try windowed DirectX 9 if offered. Restore the earlier settings if it gets worse. |
+| You want to measure frame rate | [Start with FPS](Start%20Ragnarok%20with%20FPS.command) requests the DXVK overlay. Its absence alone does not diagnose a crash. |
+| Graphics still fail | Exit the game before trying [D9VK](Try%20D9VK%20instead.command). |
+| The game hangs | Try quitting normally. [Stop Ragnarok](Stop%20Ragnarok.command) ends Wine processes for the active launcher profile and can lose unsaved changes. |
+| A hash differs, or macOS blocks a file | Stop. Check [the expected sources and hashes](REVIEW.md#download-inventory) and [Apple’s security guidance](https://support.apple.com/en-us/102445). Leave system protections enabled. |
+
+### Reporting results
+
+[Open an issue](../../issues/new) with your Mac chip, macOS version, patch date, graphics mode and the last milestone reached (window, login, map or gameplay). A short redacted error is more useful than a full log. Leave out account details, private paths and game files.
+
+### Removal and older versions
+
+Quit the launcher and back up your settings. In Finder, press **⇧⌘G** and open `~/Library/Application Support/Ragnarok Online Launcher`. Move that folder and the extracted ZIP folder to the Trash to remove all profiles and downloads. Your original installation stays in place. Older single-client builds used their own folder. This version leaves it alone and starts fresh.
+
+This community project has no affiliation with Gravity, any game server, CodeWeavers or the Wine project. The winged Poring illustration is fan art. [Credits and software notices](REVIEW.md#credits-and-source-notices)

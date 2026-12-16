@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Winged pink Poring with a gold halo</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#293586"/><stop offset=".58" stop-color="#368fe9"/><stop offset="1" stop-color="#84ebef"/>
+    </linearGradient>
+    <radialGradient id="jelly" cx=".35" cy=".21" r=".8">
+      <stop stop-color="#ffd9ee"/><stop offset=".39" stop-color="#ff9ec9"/><stop offset=".76" stop-color="#fa659f"/><stop offset="1" stop-color="#da417f"/>
+    </radialGradient>
+    <linearGradient id="wing" x2=".37" y2="1">
+      <stop offset=".55" stop-color="white"/><stop offset="1" stop-color="#a7d6fd"/>
+    </linearGradient>
+    <path id="feather" d="M75 143Q56 150 35 132Q22 122 24 114L36 115Q16 101 14 82Q14 71 23 78Q43 93 66 91Q78 90 91 114Z" fill="url(#wing)" stroke="#202756" stroke-width="6" stroke-linejoin="round"/>
+    <path id="star" d="M0 -12Q2 -2 10 0Q2 2 0 12Q-2 2 -10 0Q-2 -2 0 -12" fill="#fff3ac"/>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="57" fill="url(#sky)" stroke="#192654" stroke-width="6"/>
+  <path d="M24 60Q28 22 70 21H176" fill="none" stroke="#fff" opacity=".19" stroke-width="7" stroke-linecap="round"/>
+  <use href="#star" x="48" y="56"/><use href="#star" x="201" y="46"/><use href="#star" x="34" y="184"/><use href="#star" x="218" y="176"/>
+  <g fill="#fff"><circle cx="181" cy="72" r="3"/><circle cx="226" cy="62" r="2"/><circle cx="55" cy="157" r="3"/><circle cx="197" cy="210" r="3"/></g>
+  <ellipse cx="128" cy="222" rx="63" ry="10" fill="#224db2" opacity=".37"/>
+  <g transform="rotate(-8 125 53)" fill="none">
+    <ellipse cx="125" cy="53" rx="47" ry="12" stroke="#292856" stroke-width="17"/>
+    <ellipse cx="125" cy="53" rx="47" ry="12" stroke="#ffba32" stroke-width="9"/>
+    <ellipse cx="125" cy="51" rx="47" ry="12" stroke="#fff59a" stroke-width="4"/>
+  </g>
+  <use href="#feather"/><use href="#feather" transform="translate(256 0) scale(-1 1)"/>
+  <path d="M131 73C130 89 157 80 183 110C220 154 199 207 129 207C72 207 43 178 55 138C65 105 85 98 105 91Q121 85 123 74Q126 64 131 73Z" fill="url(#jelly)" stroke="#27204e" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M69 163C87 201 163 212 190 165C175 191 87 189 69 163" fill="#ba2b70" opacity=".35"/>
+  <path d="M76 131Q81 115 102 108" stroke="#fff" stroke-width="10" opacity=".86" fill="none" stroke-linecap="round"/>
+  <circle cx="114" cy="102" r="4" fill="white"/>
+  <g fill="#352040"><ellipse cx="100" cy="143" rx="5.8" ry="9"/><ellipse cx="156" cy="143" rx="5.8" ry="9"/></g>
+  <g fill="white"><circle cx="98" cy="139" r="1.8"/><circle cx="154" cy="139" r="1.8"/></g>
+  <g fill="#ec3979"><ellipse cx="85" cy="158" rx="11" ry="6"/><ellipse cx="171" cy="158" rx="11" ry="6"/></g>
+  <path d="M111 153Q129 159 145 153C140 177 117 177 111 153Z" fill="#842356" stroke="#392041" stroke-width="4.3" stroke-linejoin="round"/>
+  <path d="M119 164Q128 158 137 164Q128 174 119 164" fill="#ffb5ab"/>
+</svg>

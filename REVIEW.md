@@ -1,33 +1,42 @@
-# What the launcher does
+# Inspect the launcher
 
-The five `.command` files are plain-text Bash scripts. You can read them and [the main script](compat-launch.sh) in a browser. The links below point to the exact lines that handle each step.
+[Overview](README.md) · [Manual setup](MANUAL.md) · [File checksums](SHA256SUMS)
 
-## Where the game comes from
+**Before you run anything**, open [Start Ragnarok.command](Start%20Ragnarok.command) in GitHub or a text editor. It calls [compat-launch.sh](compat-launch.sh), which reads [client.sh](client.sh) and, only when starting the game or settings, [runtime.sh](runtime.sh). These three files contain the launcher logic. The repository ships scripts, a source patch, documentation, tests and a fan illustration. It does not contain a game client, Wine binary or prebuilt DLL.
 
-The script [looks for the first matching location](compat-launch.sh#L65-L76) under `~/Library/Application Support/CrossOver/Bottles/`.
+## Verify the launcher files
 
-1. `UaRO/drive_c/users/crossover/AppData/Local/Programs/UaRO World of Your Dream/uaRO.exe`
-2. `New Bottle/drive_c/UaRO World of Your Dream/uaRO.exe`
+1. Use **Code → Download ZIP** and extract it. Open [SHA256SUMS](SHA256SUMS) in GitHub for the same revision. If someone forwarded a ZIP, compare its checksum list against the copy on GitHub.
+2. In Terminal type `cd` followed by a space. Drag the extracted folder into Terminal and press Return. The folder should contain `SHA256SUMS` and `compat-launch.sh`.
+3. Run this read-only check. [shasum](https://perldoc.perl.org/shasum) reads the files listed in the manifest and compares their SHA-256 values.
 
-Different bottle names or custom installation paths will cause the search to fail. If both exist, patch the first one. CrossOver supplies the game files. It does not supply the Wine runtime used to start the copy.
+```bash
+/usr/bin/shasum -a 256 -c SHA256SUMS
+```
 
-## What runs on your Mac
+Every listed script and the Wine patch should say `OK`. Stop on any missing or changed file. This check can detect differences from the listed revision. A manifest supplied alongside the files cannot establish who wrote them or guarantee they are safe. Read the scripts and check the download locations as well.
 
-1. [Check requirements and prepare local storage](compat-launch.sh#L1-L63). The launcher checks the machine and OS, sets a lock to avoid overlapping launches, and creates a working directory under `~/Library/Application Support/UaRO-Free-Compat`.
-2. [Fetch two archives](compat-launch.sh#L77-L108). It uses HTTPS, checks each archive’s SHA-256 against a value in the script and reuses matching cached files. An unexpected hash stops the download step. The archives come from third parties. Matching the hashes confirms the expected bytes, not the safety of every component.
-3. [Apply the input fix](compat-launch.sh#L109-L143). It backs up the downloaded Wine `wow64win.dll` and uses Perl to adjust two instructions implementing the [source change](wine-wow64win-rawinput.patch). It checks the original and final DLL hashes and skips a previously patched copy. The DLL belongs to the new runtime. The script does not install a DLL in CrossOver.
-4. [Select graphics and initialize Wine](compat-launch.sh#L145-L180). The default is the template's `dxvk3` directory. The alternative uses `dxvk`. Both use KosmicKrisp. The launcher sets these options for its process and creates a 64-bit Wine prefix, a directory that holds the Windows environment.
-5. [Copy the client and run it](compat-launch.sh#L182-L218). It first tries a local copy-on-write clone, then a regular copy. The first copy includes saved settings. On subsequent runs it uses rsync and excludes `savedata` and `*.log`. It starts the copied `uaRO.exe` or its setup program. It never needs a game password as a script argument.
-6. [Monitor the process](compat-launch.sh#L219-L234). If it sees a specific Rosetta selector error in the log, it stops that Wine environment. An exit code alone cannot establish that the game reached a map.
+## What happens when you click
+
+| Stage | Code | Effect |
+| --- | --- | --- |
+| Choose | [Picker and confirmation](client.sh#L6-L29) | AppleScript asks you to select a local file, shows its parent folder and asks before saving the path. Cancel keeps the old selection. |
+| Check | [Path and profile selection](client.sh#L31-L83) | Validates the path, its extension and location. The path is treated as data. This does not verify that the file is a legitimate game or that it can run. |
+| Start | [Launch control](compat-launch.sh) | Checks macOS and the hardware. A lock keeps two launcher sessions from writing to the shared runtime at once. |
+| Download | [Archive checks](runtime.sh#L3-L34) | Downloads two archives over HTTPS, verifies their hashes and caches them. A matching cached archive avoids downloading it again. |
+| Prepare Wine | [Input fix](runtime.sh#L35-L70) | Backs up one known version of Wine’s `wow64win.dll` and uses Perl to adjust two instructions. An unexpected input or output hash stops setup. |
+| Graphics | [Configuration](runtime.sh#L71-L100) | Sets the Wine environment, D3D9 renderer and KosmicKrisp paths for the launch. The alternate mode selects the template’s other graphics folder. |
+| Copy | [File synchronization](client.sh#L96-L121) | Copies the entire game directory, including local settings and hidden files. Later launches use rsync to update the copy. A linked folder or linked executable can cause a safety stop. |
+| Run | [Program selection](compat-launch.sh#L92-L107) | Starts the copied game or a recognized setup tool. The launcher does not request game credentials. The game itself can connect to its servers and prompt for login. |
 
 ## Download inventory
 
-| Component | Source | Archive size in bytes |
+| File | Publisher or host | Size |
 | --- | --- | ---: |
-| Wine engine | [Sikarugir Engines release](https://github.com/Sikarugir-App/Engines/releases/tag/v1.0) | 166,321,980 |
-| Graphics template | [RagnarokMac developer's template archive](https://ragnarokmac-licence.noslauncher.workers.dev/engines/Template-1.0.24-nostalemac1.tar.xz) | 21,716,768 |
+| [WS12WineSikarugir10.0_8.tar.xz](https://github.com/Sikarugir-App/Engines/releases/download/v1.0/WS12WineSikarugir10.0_8.tar.xz) | [Sikarugir Engines on GitHub](https://github.com/Sikarugir-App/Engines/releases/tag/v1.0) | 166,321,980 bytes |
+| [Template-1.0.24-nostalemac1.tar.xz](https://ragnarokmac-licence.noslauncher.workers.dev/engines/Template-1.0.24-nostalemac1.tar.xz) | RagnarokMac developer’s archive on `workers.dev` | 21,716,768 bytes |
 
-These are the SHA-256 values used for this revision.
+The first link for each file downloads software. Both are third-party sources. The launcher pins these SHA-256 values.
 
 ```text
 2a6bcf2a3bf13cddf825599b6bc1e3659cbf71e1282c6d77141a92f6ac8d4c68  WS12WineSikarugir10.0_8.tar.xz
@@ -36,12 +45,34 @@ f59b49553c67ea0b58d4fa7e389b7ed3fcd0a928a13e8bf54336de6e8863262c  wow64win.dll b
 291920e0ad24e5ca8a739974b6df39b3aa67997da94cea42d2c6feb72c35efcc  wow64win.dll after the change
 ```
 
-## What changed since the first test
+The archive checks apply to the downloads. The launcher checks the specific Wine DLL separately, but does not re-hash every unpacked library on each run. You can [download and check the archives yourself](MANUAL.md#2-download-and-verify-the-archives).
 
-This is the performance test revision. It reduces Wine logging, opens setup in the same environment as the game, and includes an optional FPS display. It uses the same engine, graphics downloads and input fix as the first test. The logging change has no measured FPS improvement yet.
+## Local data and privacy
+
+Open `~/Library/Application Support/Ragnarok Online Launcher` in Finder with **⇧⌘G**.
+
+```text
+selected-client.txt           Full path to the original executable, stored locally
+downloads/                    Two cached archives
+engine/   graphics/           Shared runtime and graphics files
+kosmickrisp.json              Local graphics driver path
+clients/<path-hash>/
+  prefix/drive_c/Ragnarok/    The game copy, including its own savedata
+  logs/                       Local process and graphics logs
+  cache/                      Graphics cache
+launch.lock/                  Temporary state for the active session
+```
+
+The profile identifier is a SHA-256 hash of the full path, so same-named executables in different folders stay separate. **Check Ragnarok Client** displays the path for the current profile. No launcher step uploads your choice, logs or game files. Third-party programs have their own network behavior. Wine environments are not security sandboxes. Only choose software and game folders you trust.
+
+## What has been checked
+
+- The two archives matched the listed hashes. The Wine input file and the two-instruction transformation matched the listed before and after hashes.
+- [Selection tests](tests/selection.sh) use temporary placeholder files and simulated picker responses. Run `/bin/bash tests/selection.sh` from the repository folder to check cancellation, switching, special characters, missing files and setup detection. These tests do not run a game or download a runtime.
+- The previous single-client version opened a game on one reported setup. The general picker, Wine startup and gameplay still need end-to-end testing on macOS. Reports from different clients are welcome.
 
 ## Credits and source notices
 
-- The [RagnarokMac](https://mac-launcher.com/ragnarok/download) 1.1.2 distribution supplied the Wine source patch dated December 7, 2026. Its original attribution is retained. The copy here corrects the diff's line counts so patch tools can parse it. The one-line Wine fix is identical. The patch is under the [GNU LGPL 2.1](COPYING.LESSER).
-- [rhya-games/ro-crossover-tools](https://github.com/rhya-games/ro-crossover-tools/blob/d3a52fe697036dc461d92e6619579a993bcfd402/fix/wow64win-rawinput-devicelist.patch) documents the same loop-bound correction for CrossOver. See the [project's December startup note](https://github.com/rhya-games/ro-crossover-tools/blob/d3a52fe697036dc461d92e6619579a993bcfd402/README.md).
-- Upstream projects include [Wine](https://www.winehq.org/), [Sikarugir Wine](https://github.com/Sikarugir-App/wine), [Sikarugir Template](https://github.com/Sikarugir-App/Template), [DXVK](https://github.com/doitsujin/dxvk) and [Mesa](https://gitlab.freedesktop.org/mesa/mesa). Their licenses apply to their respective components. The repository does not bundle their runtimes.
+- [RagnarokMac](https://mac-launcher.com/ragnarok/download) 1.1.2 supplied the [Wine reference patch](wine-wow64win-rawinput.patch) dated December 7, 2026. This copy retains its attribution and corrects the diff’s line counts. The one-line change is identical. The patch is under the [GNU LGPL 2.1](COPYING.LESSER).
+- [rhya-games/ro-crossover-tools](https://github.com/rhya-games/ro-crossover-tools/blob/d3a52fe697036dc461d92e6619579a993bcfd402/fix/wow64win-rawinput-devicelist.patch) documents the same input-device count correction in Wine.
+- [Wine](https://www.winehq.org/), [Sikarugir Wine](https://github.com/Sikarugir-App/wine), [Sikarugir Template](https://github.com/Sikarugir-App/Template), [DXVK](https://github.com/doitsujin/dxvk) and [Mesa](https://gitlab.freedesktop.org/mesa/mesa) retain their respective licenses. This project does not redistribute their runtimes.
