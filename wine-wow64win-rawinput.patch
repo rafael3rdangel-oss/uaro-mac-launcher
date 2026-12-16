@@ -1,0 +1,18 @@
+RagnarokMac: change made to Wine (CrossOver 26.3 sources, LGPL 2.1), 07/12/2026.
+16 December 2026: corrected the hunk counts for the six lines supplied on each side.
+
+wow64_NtUserGetRawInputDeviceList copied the caller's whole array (*count entries) back to the
+32-bit program instead of the devices actually returned (ret), handing it uninitialised entries.
+RagnarokMac applies the same change to the engine's compiled wow64win.dll on the player's Mac
+(two instructions, see Runtime.fixWow64 in the launcher).
+
+--- a/dlls/wow64win/user.c
++++ b/dlls/wow64win/user.c
+@@ -3041,6 +3041,6 @@ NTSTATUS WINAPI wow64_NtUserGetRawInputDeviceList( UINT *args )
+         ret = NtUserGetRawInputDeviceList( devices64, count, sizeof(RAWINPUTDEVICELIST) );
+         if (ret == ~0u) return ret;
+ 
+-        for (i = 0; i < *count; ++i)
++        for (i = 0; i < ret; ++i)
+         {
+             devices32[i].hDevice = (UINT_PTR)devices64[i].hDevice;

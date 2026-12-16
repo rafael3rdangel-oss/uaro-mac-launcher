@@ -1,0 +1,11 @@
+.DS_Store
+*.log
+*.zip
+*.tar.xz
+*.dll
+*.exe
+*.dylib
+*.app/
+prefix/
+downloads/
+logs/
