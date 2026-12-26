@@ -26,7 +26,15 @@ If the patcher finishes but the game window never appears, you can try opening a
 You need a **dedicated game folder** with the Windows client and its data files. First launch downloads about **188 MB** of third-party software. Allow several GB of space per game copy. Wine runs Windows programs with your user permissions. A separate Wine environment keeps settings apart but does not sandbox untrusted programs.
 
 1. **Update the original.** Run your usual patcher, wait for it to finish, then quit the patcher and game. If you use CrossOver, select the bottle and choose **Open C: Drive** to find the game folder. In Finder, press **⌘⌥C** to copy the selected folder’s path.
-2. **Get the launcher.** Use **Code → Download ZIP** on this page. Extract the ZIP and keep the scripts together. [Check the files](REVIEW.md#verify-the-launcher-files) before opening them.
+2. **Get the launcher.** [Download the launcher ZIP](https://codeload.github.com/rafael3rdangel-oss/uaro-mac-launcher/zip/refs/heads/main). Extract it and keep the scripts together. [Check the files](REVIEW.md#verify-the-launcher-files) before opening them.
+
+   If GitHub’s ZIP download is temporarily unavailable and you already have Git installed, open Terminal and run:
+
+   ```sh
+   git clone https://github.com/rafael3rdangel-oss/uaro-mac-launcher.git
+   ```
+
+   Open the `uaro-mac-launcher` folder that Git creates.
 3. **Choose the game.** Open [Choose Ragnarok Client.command](Choose%20Ragnarok%20Client.command). Navigate to the game folder or press **⇧⌘G** and paste its path. Select the Windows game executable your server supports launching directly. Avoid installers, setup tools and patchers. Check the folder shown and choose **Remember client**.
 4. **Preview the copy.** Open [Check Ragnarok Client.command](Check%20Ragnarok%20Client.command). Verify the selected file, the **entire folder** it will copy, and where that copy will go. Choosing and checking do not download software or run the game.
 5. **Launch.** Open [Start Ragnarok.command](Start%20Ragnarok.command) and leave Terminal open. The first run verifies the archives, prepares Wine and copies the game. Later runs reuse the downloads and copy updates. If you skipped step 3, the first launch only saves your selection. Open Start again to play.
